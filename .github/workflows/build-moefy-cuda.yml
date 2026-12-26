@@ -1,0 +1,48 @@
+name: Build llama-server (MoEfied Muse-Glimmer CUDA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master, moefy ]
+    paths:
+      - 'src/models/muse-glimmer.cpp'
+      - '.github/workflows/build-moefy-cuda.yml'
+
+jobs:
+  build-windows-cuda:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup CUDA 12.6
+        uses: Jimver/cuda-toolkit@v0.2.14
+        with:
+          cuda: '12.6.0'
+          sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev"]'
+
+      - name: Configure CMake
+        run: >
+          cmake -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DGGML_CUDA=ON
+          -DCMAKE_CUDA_ARCHITECTURES="61"
+          -DLLAMA_BUILD_SERVER=ON
+          -DLLAMA_BUILD_TESTS=OFF
+          -DLLAMA_BUILD_EXAMPLES=OFF
+
+      - name: Build llama-server
+        run: cmake --build build --config Release --target llama-server -j
+
+      - name: Package artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item build/bin/llama-server.exe dist/
+          Copy-Item build/bin/*.dll dist/
+
+      - name: Upload llama-server artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-server-moefy-win-cuda12
+          path: dist/
