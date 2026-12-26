@@ -10,10 +10,13 @@ on:
 
 jobs:
   build-windows-cuda:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup MSVC dev env
+        uses: ilammy/msvc-dev-cmd@v1
 
       - name: Setup CUDA 12.4
         uses: Jimver/cuda-toolkit@v0.2.23
@@ -23,7 +26,8 @@ jobs:
 
       - name: Configure CMake
         run: >
-          cmake -B build
+          cmake -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
           -DGGML_CUDA=ON
           -DCMAKE_CUDA_ARCHITECTURES="61"
           -DLLAMA_BUILD_SERVER=ON
@@ -37,8 +41,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item build/bin/Release/llama-server.exe dist/
-          Copy-Item build/bin/Release/*.dll dist/
+          Copy-Item build/bin/llama-server.exe dist/
+          Copy-Item build/bin/*.dll dist/
 
       - name: Upload llama-server artifact
         uses: actions/upload-artifact@v4
