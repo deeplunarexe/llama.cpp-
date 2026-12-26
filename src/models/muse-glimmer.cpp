@@ -14,9 +14,8 @@ void llama_model_muse_glimmer::load_arch_hparams(llama_model_loader & ml) {
     hparams.rope_pattern = hparams.is_swa_impl;
 
     ml.get_key(LLM_KV_EXPERT_COUNT, hparams.n_expert, false);
-    ml.get_key(LLM_KV_EXPERT_USED_COUNT, hparams.n_expert_used, false);
     if (hparams.n_expert > 0) {
-        ml.get_key(LLM_KV_EXPERT_FEED_FORWARD_LENGTH, hparams.n_ff_exp, false);
+        ml.get_key_or_arr(LLM_KV_EXPERT_FEED_FORWARD_LENGTH, hparams.n_ff_exp_arr, hparams.n_layer_all, false);
         ml.get_key(LLM_KV_EXPERT_WEIGHTS_SCALE, hparams.expert_weights_scale, false);
     }
 
@@ -57,6 +56,7 @@ void llama_model_muse_glimmer::load_arch_tensors(llama_model_loader &) {
 
         // Dense FFN or optional MoEfication branch (when expert_count > 0).
         if (n_expert > 0) {
+            const int64_t n_ff_exp = hparams.n_ff_exp() ? hparams.n_ff_exp() : n_ff / n_expert;
             layer.ffn_gate_inp  = create_tensor(tn(LLM_TENSOR_FFN_GATE_INP,  "weight", i), {n_embd, n_expert}, 0);
             layer.ffn_gate_exps = create_tensor(tn(LLM_TENSOR_FFN_GATE_EXPS, "weight", i), {n_embd, n_ff_exp, n_expert}, 0);
             layer.ffn_down_exps = create_tensor(tn(LLM_TENSOR_FFN_DOWN_EXPS, "weight", i), {n_ff_exp, n_embd, n_expert}, 0);
