@@ -15,16 +15,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup CUDA 12.6
-        uses: Jimver/cuda-toolkit@v0.2.14
+      - name: Setup CUDA 12.4
+        uses: Jimver/cuda-toolkit@v0.2.23
         with:
-          cuda: '12.6.0'
+          cuda: '12.4.1'
           sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev"]'
 
       - name: Configure CMake
         run: >
-          cmake -B build -G Ninja
-          -DCMAKE_BUILD_TYPE=Release
+          cmake -B build
           -DGGML_CUDA=ON
           -DCMAKE_CUDA_ARCHITECTURES="61"
           -DLLAMA_BUILD_SERVER=ON
@@ -38,8 +37,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item build/bin/llama-server.exe dist/
-          Copy-Item build/bin/*.dll dist/
+          Copy-Item build/bin/Release/llama-server.exe dist/
+          Copy-Item build/bin/Release/*.dll dist/
 
       - name: Upload llama-server artifact
         uses: actions/upload-artifact@v4
