@@ -165,8 +165,8 @@ llama_model_muse_glimmer::graph::graph(const llm_graph_params & params)
                     model.layers[il].ffn_down_exps,
                     nullptr,
                     n_expert, n_expert_used,
-                    LLM_FFN_SILU, false,
-                    hparams.expert_weights_scale,
+                    LLM_FFN_SILU, true,
+                    (float)n_expert_used,
                     LLAMA_EXPERT_GATING_FUNC_TYPE_SOFTMAX,
                     il);
         } else {
